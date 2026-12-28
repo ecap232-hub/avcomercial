@@ -1,0 +1,6 @@
+{
+  "name": "KwanzaGest - Gestão de Loja e Estoque Angola",
+  "description": "Sistema de gestão de loja comercial com controlo de estoque, PDV (Ponto de Venda), gestão de vendedores, preços em Kwanza (Kz) e fecho de caixa baseado na realidade angolana (TPA, Multicaixa Express e Numerário).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
