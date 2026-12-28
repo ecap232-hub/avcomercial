@@ -14,7 +14,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts';
 import {
   TrendingUp,
@@ -28,11 +27,10 @@ import {
   Package,
   ArrowUpRight,
   ShieldCheck,
-  RefreshCw,
 } from 'lucide-react';
 
 export const DashboardView: React.FC = () => {
-  const { sales, sellers, products, categories, storeInfo, lowStockProducts, currentSeller } = useStore();
+  const { sales, sellers, products, categories, storeInfo, lowStockProducts } = useStore();
   const [dateRange, setDateRange] = useState<'7days' | '30days' | 'all'>('30days');
 
   // Filtragem de vendas por período selecionado
@@ -114,6 +112,7 @@ export const DashboardView: React.FC = () => {
 
     filteredSales.forEach((sale) => {
       const dateObj = new Date(sale.date);
+      if (isNaN(dateObj.getTime())) return;
       const dayKey = dateObj.toISOString().split('T')[0]; // YYYY-MM-DD
       const dateFormatted = `${String(dateObj.getDate()).padStart(2, '0')}/${String(
         dateObj.getMonth() + 1
@@ -520,7 +519,7 @@ export const DashboardView: React.FC = () => {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(val: number) => [formatKz(val), 'Valor']}
+                      formatter={(val) => [formatKz(Number(val ?? 0)), 'Valor']}
                     />
                   </PieChart>
                 </ResponsiveContainer>

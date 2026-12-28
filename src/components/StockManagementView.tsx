@@ -1,17 +1,13 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { StockMovement, StockMovementType } from '../types/store';
-import { formatKz, formatAngolanDateTime, UNIT_LABELS } from '../utils/formatters';
+import { Product } from '../types/store';
+import { formatKz, formatAngolanDateTime } from '../utils/formatters';
 import {
   AlertTriangle,
-  ArrowDownRight,
   ArrowUpRight,
   Package,
   Boxes,
-  Plus,
-  RefreshCw,
   Search,
-  CheckCircle2,
   X,
   History,
   Trash2,
@@ -25,7 +21,7 @@ export const StockManagementView: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('todos');
-  const [restockProduct, setRestockProduct] = useState<any | null>(null);
+  const [restockProduct, setRestockProduct] = useState<Product | null>(null);
   const [qtyToAdd, setQtyToAdd] = useState<number>(20);
   const [reasonText, setReasonText] = useState('Reabastecimento Urgente de Loja');
   const [showClearMovementsModal, setShowClearMovementsModal] = useState(false);
@@ -107,7 +103,7 @@ export const StockManagementView: React.FC = () => {
                 <Package className="w-6 h-6" />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">Valor de compra investido em Kz</p>
+            <p className="text-[11px] text-slate-400 mt-2">Valor de compra investido em KZ</p>
           </div>
         )}
 
@@ -123,7 +119,7 @@ export const StockManagementView: React.FC = () => {
               <ArrowUpRight className="w-6 h-6" />
             </div>
           </div>
-          <p className="text-[11px] text-slate-400 mt-2">Projeção de faturação bruta em Kz</p>
+          <p className="text-[11px] text-slate-400 mt-2">Projeção de faturação bruta em KZ</p>
         </div>
 
         {isAdmin && (

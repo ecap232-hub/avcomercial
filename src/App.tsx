@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
@@ -11,8 +11,15 @@ import { NotificationToast } from './components/NotificationToast';
 import { LoginScreen } from './components/LoginScreen';
 
 const MainAppContent: React.FC = () => {
-  const { isAuthenticated, theme, storeInfo } = useStore();
+  const { isAuthenticated, theme, storeInfo, currentSeller } = useStore();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const isAdmin = currentSeller?.role === 'administrador';
+
+  useEffect(() => {
+    if (!isAdmin && (activeTab === 'vendedores' || activeTab === 'vendas')) {
+      setActiveTab('dashboard');
+    }
+  }, [isAdmin, activeTab]);
 
   if (!isAuthenticated) {
     return (
@@ -55,7 +62,7 @@ const MainAppContent: React.FC = () => {
               {storeInfo.name} — NIF: {storeInfo.nif} • Sistema de Gestão Comercial Angola
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Controle de vendas, preços em Kwanza (Kz), TPA Multicaixa e comissão de vendedores.
+              Controle de vendas, preços em Kwanza (KZ), TPA Multicaixa e comissão de vendedores.
             </p>
           </div>
           <div className="text-[11px] font-mono text-slate-500">

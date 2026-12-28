@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { Seller } from '../types/store';
 import { ShieldCheck, UserCheck, Lock, X } from 'lucide-react';
@@ -13,6 +13,17 @@ export const PinLoginModal: React.FC<PinLoginModalProps> = ({ isOpen, onClose })
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(currentSeller);
   const [pin, setPin] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      const freshCurrent = currentSeller
+        ? sellers.find((s) => s.id === currentSeller.id && s.isActive) || sellers.find((s) => s.isActive) || null
+        : sellers.find((s) => s.isActive) || null;
+      setSelectedSeller(freshCurrent);
+      setPin('');
+      setErrorMsg('');
+    }
+  }, [isOpen, currentSeller, sellers]);
 
   if (!isOpen) return null;
 

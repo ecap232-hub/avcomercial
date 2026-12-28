@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import {
   Building2,
@@ -7,7 +7,6 @@ import {
   FileText,
   Phone,
   MapPin,
-  CheckCircle2,
   AlertCircle,
   Settings,
 } from 'lucide-react';
@@ -29,6 +28,17 @@ export const StoreSettingsModal: React.FC<StoreSettingsModalProps> = ({
   const [address, setAddress] = useState(storeInfo.address);
   const [city, setCity] = useState(storeInfo.city);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setName(storeInfo.name);
+      setNif(storeInfo.nif);
+      setPhone(storeInfo.phone);
+      setAddress(storeInfo.address);
+      setCity(storeInfo.city);
+      setErrorMsg('');
+    }
+  }, [isOpen, storeInfo]);
 
   if (!isOpen) return null;
 

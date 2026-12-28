@@ -103,12 +103,28 @@ const LOCAL_STORAGE_KEY_SALES = 'kwanzagest_sales_v1';
 const LOCAL_STORAGE_KEY_MOVEMENTS = 'kwanzagest_movements_v1';
 const LOCAL_STORAGE_KEY_STORE = 'kwanzagest_storeinfo_v1';
 
+function safeLoadFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return fallback;
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(fallback) && !Array.isArray(parsed)) {
+      return fallback;
+    }
+    if (parsed === null || parsed === undefined) {
+      return fallback;
+    }
+    return parsed as T;
+  } catch {
+    return fallback;
+  }
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Inicialização do estado local persistente
-  const [storeInfo, setStoreInfo] = useState<StoreInfo>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_STORE);
-    return saved ? JSON.parse(saved) : INITIAL_STORE_INFO;
-  });
+  const [storeInfo, setStoreInfo] = useState<StoreInfo>(() =>
+    safeLoadFromStorage<StoreInfo>(LOCAL_STORAGE_KEY_STORE, INITIAL_STORE_INFO)
+  );
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('kwanzagest_theme_v1');
@@ -125,10 +141,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     addNotification('info', `Modo de visualização alterado.`);
   };
 
-  const [sellers, setSellers] = useState<Seller[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_SELLERS);
-    return saved ? JSON.parse(saved) : INITIAL_SELLERS;
-  });
+  const [sellers, setSellers] = useState<Seller[]>(() =>
+    safeLoadFromStorage<Seller[]>(LOCAL_STORAGE_KEY_SELLERS, INITIAL_SELLERS)
+  );
 
   const [currentSeller, setCurrentSeller] = useState<Seller | null>(() => {
     // Por padrão o admin é o usuário ativo na inicialização
@@ -160,25 +175,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     addNotification('info', 'Sessão encerrada com sucesso.');
   };
 
-  const [categories, setCategories] = useState<CategoryItem[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_CATEGORIES);
-    return saved ? JSON.parse(saved) : INITIAL_CATEGORIES;
-  });
+  const [categories, setCategories] = useState<CategoryItem[]>(() =>
+    safeLoadFromStorage<CategoryItem[]>(LOCAL_STORAGE_KEY_CATEGORIES, INITIAL_CATEGORIES)
+  );
 
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_PRODUCTS);
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
-  });
+  const [products, setProducts] = useState<Product[]>(() =>
+    safeLoadFromStorage<Product[]>(LOCAL_STORAGE_KEY_PRODUCTS, INITIAL_PRODUCTS)
+  );
 
-  const [sales, setSales] = useState<Sale[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_SALES);
-    return saved ? JSON.parse(saved) : INITIAL_SALES;
-  });
+  const [sales, setSales] = useState<Sale[]>(() =>
+    safeLoadFromStorage<Sale[]>(LOCAL_STORAGE_KEY_SALES, INITIAL_SALES)
+  );
 
-  const [stockMovements, setStockMovements] = useState<StockMovement[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY_MOVEMENTS);
-    return saved ? JSON.parse(saved) : INITIAL_STOCK_MOVEMENTS;
-  });
+  const [stockMovements, setStockMovements] = useState<StockMovement[]>(() =>
+    safeLoadFromStorage<StockMovement[]>(LOCAL_STORAGE_KEY_MOVEMENTS, INITIAL_STOCK_MOVEMENTS)
+  );
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -261,12 +272,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
+    const isAdmin = currentSeller?.role === 'administrador';
+    const sanitizedFields: Partial<Seller> = isAdmin
+      ? updatedFields
+      : {
+          ...updatedFields,
+          pinCode: existingSeller.pinCode,
+          role: existingSeller.role,
+          commissionRate: existingSeller.commissionRate,
+        };
+
     setSellers((prev) =>
-      prev.map((s) => (s.id === sellerId ? { ...s, ...updatedFields } : s))
+      prev.map((s) => (s.id === sellerId ? { ...s, ...sanitizedFields } : s))
     );
 
     if (currentSeller?.id === sellerId) {
-      setCurrentSeller((prev) => (prev ? { ...prev, ...updatedFields } : null));
+      setCurrentSeller((prev) => (prev ? { ...prev, ...sanitizedFields } : null));
     }
 
     addNotification('success', 'Os seus dados foram atualizados com sucesso!');
@@ -427,51 +448,51 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const updateProductStock = (productId: string, qtyToAdd: number, reason: string, unitCost?: number) => {
+    const productTarget = products.find((p) => p.id === productId);
+    if (!productTarget) {
+      addNotification('error', 'Produto não encontrado.');
+      return;
+    }
+
+    const safeQtyToAdd = Number.isFinite(qtyToAdd) ? qtyToAdd : 0;
     const now = new Date().toISOString();
-    let productTarget: Product | undefined;
+    const prevQty = productTarget.stock.current;
+    const newQty = Math.max(0, prevQty + safeQtyToAdd);
+    const cost = unitCost ?? productTarget.price.costPrice;
 
     setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === productId) {
-          productTarget = p;
-          const prevQty = p.stock.current;
-          const newQty = prevQty + qtyToAdd;
-          return {
-            ...p,
-            stock: {
-              ...p.stock,
-              current: Math.max(0, newQty),
-            },
-            updatedAt: now,
-          };
-        }
-        return p;
-      })
+      prev.map((p) =>
+        p.id === productId
+          ? {
+              ...p,
+              stock: {
+                ...p.stock,
+                current: newQty,
+              },
+              updatedAt: now,
+            }
+          : p
+      )
     );
 
-    if (productTarget) {
-      const prevQty = productTarget.stock.current;
-      const newQty = Math.max(0, prevQty + qtyToAdd);
-      const cost = unitCost || productTarget.price.costPrice;
+    const movement: StockMovement = {
+      id: `mov_${Date.now()}`,
+      productId,
+      productName: productTarget.name,
+      type: safeQtyToAdd >= 0 ? 'entrada_fornecedor' : 'ajuste_manual',
+      quantity: Math.abs(safeQtyToAdd),
+      previousStock: prevQty,
+      newStock: newQty,
+      unitCost: cost,
+      totalCost: cost * Math.abs(safeQtyToAdd),
+      reason: reason || (safeQtyToAdd >= 0 ? 'Entrada / Reabastecimento' : 'Ajuste de estoque'),
+      performedBy: currentSeller ? currentSeller.name : 'Administrador',
+      date: now,
+    };
 
-      const movement: StockMovement = {
-        id: `mov_${Date.now()}`,
-        productId,
-        productName: productTarget.name,
-        type: qtyToAdd >= 0 ? 'entrada_fornecedor' : 'ajuste_manual',
-        quantity: Math.abs(qtyToAdd),
-        previousStock: prevQty,
-        newStock: newQty,
-        unitCost: cost,
-        totalCost: cost * Math.abs(qtyToAdd),
-        reason: reason || (qtyToAdd >= 0 ? 'Entrada / Reabastecimento' : 'Ajuste de estoque'),
-        performedBy: currentSeller ? currentSeller.name : 'Administrador',
-        date: now,
-      };
-
-      setStockMovements((prev) => [movement, ...prev]);
-      addNotification('success', `Estoque de "${productTarget.name}" atualizado (+${qtyToAdd}).`);
-    }
+    setStockMovements((prev) => [movement, ...prev]);
+    const sign = safeQtyToAdd >= 0 ? '+' : '';
+    addNotification('success', `Estoque de "${productTarget.name}" atualizado (${sign}${safeQtyToAdd}).`);
   };
 
   const deleteProduct = (productId: string) => {
@@ -662,10 +683,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const subtotal = cart.reduce((acc, item) => acc + item.totalPrice, 0);
     const ivaTotal = cart.reduce((acc, item) => acc + item.ivaAmount, 0);
-    const totalAmount = Math.max(0, subtotal - discount);
-    const changeAmount = paymentMethod === 'dinheiro' ? Math.max(0, amountReceived - totalAmount) : 0;
+    const safeDiscount = Math.max(0, Math.min(Number.isFinite(discount) ? discount : 0, subtotal));
+    const totalAmount = Math.max(0, subtotal - safeDiscount);
+    const safeReceived = Number.isFinite(amountReceived) ? amountReceived : totalAmount;
+    const changeAmount = paymentMethod === 'dinheiro' ? Math.max(0, safeReceived - totalAmount) : 0;
 
-    const receiptNum = `FT-2026/${(sales.length + 1).toString().padStart(4, '0')}`;
+    const maxReceiptIndex = sales.reduce((max, s) => {
+      const match = s.receiptNumber.match(/\/(\d+)$/);
+      const num = match ? parseInt(match[1], 10) : 0;
+      return num > max ? num : max;
+    }, 0);
+    const receiptNum = `FT-2026/${(maxReceiptIndex + 1).toString().padStart(4, '0')}`;
     const now = new Date().toISOString();
 
     const newSale: Sale = {
@@ -675,12 +703,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       sellerName: currentSeller.name,
       items: cart.map(({ stockCurrent, ...rest }) => rest),
       subtotal,
-      discount,
+      discount: safeDiscount,
       ivaTotal,
       totalAmount,
       paymentMethod,
       paymentDetails,
-      amountReceived,
+      amountReceived: safeReceived,
       changeAmount,
       customerName,
       customerNif,
@@ -742,6 +770,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return s;
       })
     );
+    setCurrentSeller((prev) =>
+      prev
+        ? {
+            ...prev,
+            totalSalesCount: prev.totalSalesCount + 1,
+            totalSalesAmount: prev.totalSalesAmount + totalAmount,
+          }
+        : null
+    );
 
     // Limpar carrinho
     setCart([]);
@@ -781,19 +818,47 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       prev.map((s) => (s.id === saleId ? { ...s, status: 'cancelada' } : s))
     );
 
-    // Registrar devolução de estoque
-    const devMovements: StockMovement[] = saleToCancel.items.map((item) => ({
-      id: `mov_cancel_${Date.now()}_${item.productId}`,
-      productId: item.productId,
-      productName: item.productName,
-      type: 'devolucao',
-      quantity: item.quantity,
-      previousStock: 0,
-      newStock: item.quantity,
-      reason: `Cancelamento de Venda ${saleToCancel.receiptNumber}`,
-      performedBy: currentSeller ? currentSeller.name : 'Administrador',
-      date: now,
-    }));
+    // Registrar devolução de estoque com valores reais antes/depois
+    const devMovements: StockMovement[] = saleToCancel.items.map((item) => {
+      const prod = products.find((p) => p.id === item.productId);
+      const prevStock = prod ? prod.stock.current : 0;
+      return {
+        id: `mov_cancel_${Date.now()}_${item.productId}`,
+        productId: item.productId,
+        productName: item.productName,
+        type: 'devolucao',
+        quantity: item.quantity,
+        previousStock: prevStock,
+        newStock: prevStock + item.quantity,
+        reason: `Cancelamento de Venda ${saleToCancel.receiptNumber}`,
+        performedBy: currentSeller ? currentSeller.name : 'Administrador',
+        date: now,
+      };
+    });
+
+    // Atualizar totais do vendedor correspondente
+    setSellers((prev) =>
+      prev.map((s) =>
+        s.id === saleToCancel.sellerId
+          ? {
+              ...s,
+              totalSalesCount: Math.max(0, s.totalSalesCount - 1),
+              totalSalesAmount: Math.max(0, s.totalSalesAmount - saleToCancel.totalAmount),
+            }
+          : s
+      )
+    );
+    if (currentSeller?.id === saleToCancel.sellerId) {
+      setCurrentSeller((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalSalesCount: Math.max(0, prev.totalSalesCount - 1),
+              totalSalesAmount: Math.max(0, prev.totalSalesAmount - saleToCancel.totalAmount),
+            }
+          : null
+      );
+    }
 
     setStockMovements((prev) => [...devMovements, ...prev]);
     addNotification('warning', `Venda ${saleToCancel.receiptNumber} cancelada e estoque estornado.`);
@@ -865,6 +930,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         cart,
         addToCart,
         updateCartItemQty,
+        updateCartItemDiscount,
         removeFromCart,
         clearCart,
         completeSale,

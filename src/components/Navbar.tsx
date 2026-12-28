@@ -32,6 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   const isAdmin = currentSeller?.role === 'administrador';
 
@@ -148,18 +149,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
                 )}
               </button>
 
-              {/* Botão de Reset Demo (opcional para testes) */}
-              <button
-                onClick={() => {
-                  if (confirm('Deseja restaurar os dados de exemplo da loja?')) {
-                    resetDataToDefaults();
-                  }
-                }}
-                className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl text-xs transition-colors hidden lg:flex items-center gap-1"
-                title="Restaurar dados de teste"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
+              {/* Botão de Reset Demo (apenas Admin) */}
+              {isAdmin && (
+                <button
+                  onClick={() => setShowResetModal(true)}
+                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl text-xs transition-colors hidden lg:flex items-center gap-1"
+                  title="Restaurar dados de teste"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -282,6 +281,40 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
       />
+
+      {/* Modal de Confirmação para Restaurar Dados Padrão */}
+      {showResetModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div className="bg-slate-900 text-white p-4 flex items-center gap-2">
+              <RotateCcw className="w-5 h-5 text-amber-400" />
+              <h3 className="font-bold text-sm">Restaurar Dados de Exemplo</h3>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Tem certeza que deseja restaurar todos os produtos, categorias, vendedores e vendas para os dados iniciais de demonstração?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowResetModal(false)}
+                  className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={() => {
+                    resetDataToDefaults();
+                    setShowResetModal(false);
+                  }}
+                  className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md"
+                >
+                  Restaurar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

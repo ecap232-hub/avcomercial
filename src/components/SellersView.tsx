@@ -7,13 +7,8 @@ import {
   UserPlus,
   Trash2,
   Shield,
-  Phone,
-  CreditCard,
-  Percent,
-  KeyRound,
   AlertTriangle,
   X,
-  UserCheck,
   Award,
   UserCog,
 } from 'lucide-react';
@@ -23,6 +18,19 @@ export const SellersView: React.FC = () => {
   const { sellers, addSeller, deleteSeller, currentSeller } = useStore();
 
   const isAdmin = currentSeller?.role === 'administrador';
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [sellerToDelete, setSellerToDelete] = useState<Seller | null>(null);
+  const [editingSeller, setEditingSeller] = useState<Seller | null>(null);
+
+  // Form State
+  const [name, setName] = useState('');
+  const [biNumber, setBiNumber] = useState('');
+  const [phone, setPhone] = useState('');
+  const [pinCode, setPinCode] = useState('');
+  const [role, setRole] = useState<SellerRole>('vendedor');
+  const [shift, setShift] = useState<'manha' | 'tarde' | 'integral'>('integral');
+  const [commissionRate, setCommissionRate] = useState<number>(1.5);
 
   if (!isAdmin) {
     return (
@@ -37,19 +45,6 @@ export const SellersView: React.FC = () => {
       </div>
     );
   }
-
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [sellerToDelete, setSellerToDelete] = useState<Seller | null>(null);
-  const [editingSeller, setEditingSeller] = useState<Seller | null>(null);
-
-  // Form State
-  const [name, setName] = useState('');
-  const [biNumber, setBiNumber] = useState('');
-  const [phone, setPhone] = useState('');
-  const [pinCode, setPinCode] = useState('');
-  const [role, setRole] = useState<SellerRole>('vendedor');
-  const [shift, setShift] = useState<'manha' | 'tarde' | 'integral'>('integral');
-  const [commissionRate, setCommissionRate] = useState<number>(1.5);
 
   const openAddSellerModal = () => {
     setName('');
@@ -134,11 +129,7 @@ export const SellersView: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-white text-base shadow-md ${
-                        seller.role === 'administrador'
-                          ? 'bg-red-600'
-                          : seller.role === 'caixa'
-                          ? 'bg-emerald-600'
-                          : 'bg-blue-600'
+                        seller.role === 'administrador' ? 'bg-red-600' : 'bg-blue-600'
                       }`}
                     >
                       {seller.name.substring(0, 2).toUpperCase()}
@@ -198,7 +189,7 @@ export const SellersView: React.FC = () => {
                   <div className="flex justify-between">
                     <span>PIN de Acesso:</span>
                     <span className="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-900 font-bold">
-                      • • • • ({seller.pinCode})
+                      • • • •
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -328,7 +319,7 @@ export const SellersView: React.FC = () => {
                   </label>
                   <select
                     value={shift}
-                    onChange={(e) => setShift(e.target.value as any)}
+                    onChange={(e) => setShift(e.target.value as 'manha' | 'tarde' | 'integral')}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none"
                   >
                     <option value="integral">Integral (Dia Todo)</option>

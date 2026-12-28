@@ -7,13 +7,9 @@ import {
   UserCheck,
   Lock,
   Delete,
-  RotateCcw,
-  KeyRound,
   Sparkles,
-  Info,
   CheckCircle2,
   AlertCircle,
-  Building2,
   Clock,
   Briefcase,
   Sun,
@@ -28,6 +24,14 @@ export const LoginScreen: React.FC = () => {
   const [pin, setPin] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [currentTime, setCurrentTime] = useState<string>('');
+
+  useEffect(() => {
+    if (!selectedSeller || !activeSellers.some((s) => s.id === selectedSeller.id)) {
+      setSelectedSeller(activeSellers[0] || null);
+      setPin('');
+      setErrorMsg('');
+    }
+  }, [sellers]);
 
   // Atualizar relógio em tempo real
   useEffect(() => {

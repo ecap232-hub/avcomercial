@@ -6,12 +6,7 @@ import {
   X,
   Save,
   KeyRound,
-  Shield,
-  Phone,
-  CreditCard,
-  Briefcase,
   AlertCircle,
-  CheckCircle2,
   Lock,
 } from 'lucide-react';
 
@@ -203,7 +198,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               </label>
               <select
                 value={shift}
-                onChange={(e) => setShift(e.target.value as any)}
+                onChange={(e) => setShift(e.target.value as 'manha' | 'tarde' | 'integral')}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-red-500 outline-none transition-all"
               >
                 <option value="integral">Integral (Dia Todo)</option>

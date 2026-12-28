@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { Product, ProductCategory, PaymentMethodType, AngolanBank, Sale } from '../types/store';
+import { ProductCategory, PaymentMethodType, AngolanBank, Sale } from '../types/store';
 import {
   formatKz,
-  CATEGORY_LABELS,
   UNIT_LABELS,
-  PAYMENT_METHOD_LABELS,
 } from '../utils/formatters';
 import {
   Search,
@@ -20,10 +18,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Tag,
-  User,
   FileText,
   X,
-  Layers,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { ReceiptModal } from './ReceiptModal';
@@ -40,6 +36,7 @@ export const POSView: React.FC = () => {
     clearCart,
     completeSale,
     currentSeller,
+    addNotification,
   } = useStore();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -71,7 +68,10 @@ export const POSView: React.FC = () => {
   // Totais do Carrinho
   const subtotal = cart.reduce((acc, item) => acc + item.totalPrice, 0);
   const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-  const discountVal = parseFloat(discountAmount) || 0;
+  const parsedDiscount = parseFloat(discountAmount);
+  const discountVal = Number.isFinite(parsedDiscount)
+    ? Math.max(0, Math.min(parsedDiscount, subtotal))
+    : 0;
   const grandTotal = Math.max(0, subtotal - discountVal);
   const receivedVal = parseFloat(amountReceived) || 0;
   const changeVal = paymentMethod === 'dinheiro' ? Math.max(0, receivedVal - grandTotal) : 0;
@@ -86,7 +86,7 @@ export const POSView: React.FC = () => {
     e.preventDefault();
 
     if (paymentMethod === 'dinheiro' && receivedVal < grandTotal) {
-      alert('O valor recebido em dinheiro é inferior ao total a pagar.');
+      addNotification('error', 'O valor recebido em dinheiro é inferior ao total a pagar.');
       return;
     }
 
@@ -104,8 +104,8 @@ export const POSView: React.FC = () => {
       details,
       discountVal,
       receivedVal || grandTotal,
-      customerName,
-      customerNif
+      customerName.trim() || 'Consumidor Final',
+      customerNif.trim() || '999999999'
     );
 
     if (saleResult) {
@@ -117,6 +117,11 @@ export const POSView: React.FC = () => {
       });
 
       setIsPaymentModalOpen(false);
+      setDiscountAmount('0');
+      setAmountReceived('');
+      setTransactionRef('');
+      setCustomerName('Consumidor Final');
+      setCustomerNif('999999999');
       setLastCompletedSale(saleResult);
     }
   };
@@ -132,7 +137,7 @@ export const POSView: React.FC = () => {
               <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Pesquisar produto por nome ou código de barras (ex: Arroz, Cuca, SKU)..."
+                placeholder="Pesquisar produto por nome ou código SKU (ex: Camisa, Frigorífico, Unitel)..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition-all"
@@ -355,7 +360,7 @@ export const POSView: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
                     <span className="text-[11px] text-slate-600 flex items-center gap-1 font-semibold">
                       <Tag className="w-3 h-3 text-red-500" />
-                      Desconto no Produto (Kz):
+                      Desconto no Produto (KZ):
                     </span>
                     <input
                       type="number"
@@ -385,11 +390,12 @@ export const POSView: React.FC = () => {
               <div className="flex justify-between items-center text-slate-600">
                 <span className="flex items-center gap-1">
                   <Tag className="w-3.5 h-3.5 text-red-500" />
-                  Desconto (Kz):
+                  Desconto (KZ):
                 </span>
                 <input
                   type="number"
                   min="0"
+                  max={subtotal}
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value)}
                   className="w-24 text-right px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:ring-1 focus:ring-red-600 outline-none"
@@ -542,7 +548,7 @@ export const POSView: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-bold text-emerald-950 mb-1">
-                      Valor Entregue pelo Cliente (Kz):
+                      Valor Entregue pelo Cliente (KZ):
                     </label>
                     <input
                       type="number"

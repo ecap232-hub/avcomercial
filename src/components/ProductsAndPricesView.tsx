@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
-import { Product, ProductCategory, UnitType, IVAStatus, ProductPrice } from '../types/store';
+import { Product, ProductCategory, UnitType, IVAStatus } from '../types/store';
 import {
   formatKz,
   CATEGORY_LABELS,
@@ -16,11 +16,8 @@ import {
   Edit2,
   Search,
   AlertTriangle,
-  ArrowUpRight,
   ShieldAlert,
-  Layers,
   X,
-  CheckCircle2,
   DollarSign,
   TrendingUp,
   Tag,
@@ -86,6 +83,11 @@ export const ProductsAndPricesView: React.FC = () => {
   const openAddModal = () => {
     setNewName('');
     setNewSku(`PRD-${Math.floor(1000 + Math.random() * 9000)}`);
+    if (!categories.some((c) => c.id === newCategory)) {
+      setNewCategory(categories[0]?.id || 'geral');
+    }
+    setNewUnit('unidade');
+    setNewIvaType('iva_14');
     setNewCostPrice(2000);
     setNewSellingPrice(2800);
     setNewWholesalePrice(2600);
@@ -187,7 +189,7 @@ export const ProductsAndPricesView: React.FC = () => {
             Catálogo de Produtos & Preços
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Gerencie o inventário de produtos, margens de lucro, preços de atacado e retalho em Kwanza (Kz).
+            Gerencie o inventário de produtos, margens de lucro, preços de atacado e retalho em Kwanza (KZ).
           </p>
         </div>
 
@@ -538,7 +540,7 @@ export const ProductsAndPricesView: React.FC = () => {
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 md:col-span-2 grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-800 mb-1">
-                      Preço de Custo (Kz) *
+                      Preço de Custo (KZ) *
                     </label>
                     <input
                       type="number"
@@ -552,7 +554,7 @@ export const ProductsAndPricesView: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-bold text-red-600 mb-1">
-                      Preço de Venda Retalho (Kz) *
+                      Preço de Venda Retalho (KZ) *
                     </label>
                     <input
                       type="number"
@@ -566,7 +568,7 @@ export const ProductsAndPricesView: React.FC = () => {
 
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Preço Grosso / Fardo (Kz)
+                      Preço Grosso / Fardo (KZ)
                     </label>
                     <input
                       type="number"
@@ -679,7 +681,7 @@ export const ProductsAndPricesView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Novo Preço de Custo (Kz)
+                  Novo Preço de Custo (KZ)
                 </label>
                 <input
                   type="number"
@@ -692,7 +694,7 @@ export const ProductsAndPricesView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-red-600 mb-1">
-                  Novo Preço de Venda Retalho (Kz)
+                  Novo Preço de Venda Retalho (KZ)
                 </label>
                 <input
                   type="number"

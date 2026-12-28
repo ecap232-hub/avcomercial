@@ -2,7 +2,7 @@ import React from 'react';
 import { Sale } from '../types/store';
 import { useStore } from '../context/StoreContext';
 import { formatKz, formatAngolanDateTime, PAYMENT_METHOD_LABELS, UNIT_LABELS } from '../utils/formatters';
-import { Printer, Download, CheckCircle, X } from 'lucide-react';
+import { Printer, CheckCircle, X } from 'lucide-react';
 
 interface ReceiptModalProps {
   sale: Sale | null;
@@ -25,7 +25,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ sale, onClose }) => 
         <div className="bg-slate-900 text-white p-4 flex items-center justify-between border-b border-slate-800 print:hidden">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-emerald-400" />
-            <h3 className="font-bold text-white">Factura / ReciboEmitido</h3>
+            <h3 className="font-bold text-white">Factura / Recibo Emitido</h3>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -142,7 +142,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ sale, onClose }) => 
           <div className="space-y-1 text-xs border-b border-dashed border-slate-300 pb-3 mb-3">
             <div className="flex justify-between font-semibold">
               <span>Forma de Pagamento:</span>
-              <span>{PAYMENT_METHOD_LABELS[sale.paymentMethod]?.label}</span>
+              <span>{PAYMENT_METHOD_LABELS[sale.paymentMethod]?.label || sale.paymentMethod}</span>
             </div>
 
             {sale.paymentMethod === 'dinheiro' && (
@@ -163,7 +163,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ sale, onClose }) => 
                 {sale.paymentDetails.map((pd, i) => (
                   <div key={i} className="flex justify-between text-[11px] text-slate-600">
                     <span>
-                      • {PAYMENT_METHOD_LABELS[pd.method]?.label} {pd.bank ? `(${pd.bank})` : ''}
+                      • {PAYMENT_METHOD_LABELS[pd.method]?.label || pd.method} {pd.bank ? `(${pd.bank})` : ''}
                       {pd.reference ? ` Ref: ${pd.reference}` : ''}
                     </span>
                     <span>{formatKz(pd.amount)}</span>

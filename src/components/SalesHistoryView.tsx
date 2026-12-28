@@ -11,11 +11,7 @@ import {
   CreditCard,
   Smartphone,
   Search,
-  CheckCircle2,
   AlertTriangle,
-  Building2,
-  Calendar,
-  Users,
   Trash2,
   Shield,
 } from 'lucide-react';
@@ -25,6 +21,12 @@ export const SalesHistoryView: React.FC = () => {
   const { sales, cancelSale, clearSalesHistory, currentSeller } = useStore();
 
   const isAdmin = currentSeller?.role === 'administrador';
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedPaymentFilter, setSelectedPaymentFilter] = useState<string>('todos');
+  const [selectedSaleForReceipt, setSelectedSaleForReceipt] = useState<Sale | null>(null);
+  const [saleToCancel, setSaleToCancel] = useState<Sale | null>(null);
+  const [showClearHistoryModal, setShowClearHistoryModal] = useState(false);
 
   if (!isAdmin) {
     return (
@@ -39,12 +41,6 @@ export const SalesHistoryView: React.FC = () => {
       </div>
     );
   }
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedPaymentFilter, setSelectedPaymentFilter] = useState<string>('todos');
-  const [selectedSaleForReceipt, setSelectedSaleForReceipt] = useState<Sale | null>(null);
-  const [saleToCancel, setSaleToCancel] = useState<Sale | null>(null);
-  const [showClearHistoryModal, setShowClearHistoryModal] = useState(false);
 
   // Cálculos do Fecho de Caixa
   const activeSales = sales.filter((s) => s.status === 'concluida');
@@ -200,7 +196,7 @@ export const SalesHistoryView: React.FC = () => {
                 <th className="p-3">Vendedor(a)</th>
                 <th className="p-3">Cliente</th>
                 <th className="p-3">Pagamento</th>
-                <th className="p-3">Valor Total (Kz)</th>
+                <th className="p-3">Valor Total (KZ)</th>
                 <th className="p-3">Status</th>
                 <th className="p-3 text-right">Ações</th>
               </tr>
